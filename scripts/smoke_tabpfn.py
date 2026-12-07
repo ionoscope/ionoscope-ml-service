@@ -3,24 +3,27 @@ import argparse
 import json
 import time
 import subprocess
+from pathlib import Path
 from urllib.request import Request, urlopen
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--url', default='http://127.0.0.1:8004')
-    p.add_argument('--container',help='Fail immediately if this Docker container exits during startup')
+    p.add_argument('--container',help='Run the HTTP probe inside an isolated Docker container')
     a = p.parse_args()
+    if a.container:
+        # An internal/none Docker network does not expose a host port. Probe
+        # loopback in the same container; docker exec also fails if PID 1 exits.
+        subprocess.run(['docker','exec','-i',a.container,'python','-','--url',a.url],
+                       input=Path(__file__).read_text(),text=True,check=True)
+        return
     for attempt in range(150):
         try:
             with urlopen(a.url+'/health',timeout=2) as response:
                 assert json.load(response)['status'] == 'ok'
             break
         except OSError:
-            if a.container:
-                state = subprocess.run(['docker','inspect','--format','{{.State.Running}}',a.container],capture_output=True,text=True,check=True)
-                if state.stdout.strip() != 'true':
-                    raise RuntimeError('TabPFN container exited during startup')
             if attempt == 149:
                 raise
             time.sleep(2)

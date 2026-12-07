@@ -79,8 +79,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(docker run --rm --network none "$IMAGE" id -u)" = 10001
-          docker network create --internal tabpfn-test
-          docker run --detach --name tabpfn --network tabpfn-test --publish 127.0.0.1:8004:8004 --cpus 1 --memory 4g --pids-limit 256 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=256m "$IMAGE"
+          docker run --detach --name tabpfn --network none --cpus 1 --memory 4g --pids-limit 256 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=256m "$IMAGE"
           python scripts/smoke_tabpfn.py --container tabpfn
       - name: Show startup and inference logs
         if: always()
