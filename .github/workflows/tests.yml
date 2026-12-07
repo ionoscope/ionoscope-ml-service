@@ -59,3 +59,43 @@ jobs:
           done
           docker logs service
           exit 1
+
+  tabpfn:
+    needs: [test, image]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/ionoscope/ionoscope-ml-service-tabpfn:sha-${{ github.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build isolated CPU image with verified weights
+        run: docker build --file Dockerfile.tabpfn --tag "$IMAGE" .
+      - name: Verify the optional model runs offline and as non-root
+        run: |
+          set -euo pipefail
+          test "$(docker run --rm --network none "$IMAGE" id -u)" = 10001
+          docker network create --internal tabpfn-test
+          docker run --detach --name tabpfn --network tabpfn-test --publish 127.0.0.1:8004:8004 --cpus 1 --memory 4g --pids-limit 256 --read-only --tmpfs /tmp:rw,noexec,nosuid,size=256m "$IMAGE"
+          python scripts/smoke_tabpfn.py
+      - name: Show startup and inference logs
+        if: always()
+        run: docker logs tabpfn || true
+      - name: Publish tested image without replacing the production image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE"
+          echo "### Optional TabPFN image" >> "$GITHUB_STEP_SUMMARY"
+          echo "$IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Built with PriorLabs-TabPFN. Primary service and production model unchanged.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Stop the smoke-test container
+        if: always()
+        run: docker rm --force tabpfn || true

@@ -1,0 +1,15 @@
+FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 DO_NOT_TRACK=1 HF_HUB_OFFLINE=1
+WORKDIR /app
+RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin ionoscope
+COPY requirements.txt requirements-tabpfn.txt ./
+RUN python -m pip install --no-cache-dir torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu \
+    && python -m pip install --no-cache-dir -r requirements-tabpfn.txt fastapi 'uvicorn[standard]'
+COPY scripts/download_tabpfn_checkpoint.py scripts/download_tabpfn_checkpoint.py
+COPY configs/tabpfn/ tabpfn_models/
+RUN python scripts/download_tabpfn_checkpoint.py tabpfn_models
+COPY --chown=ionoscope:ionoscope app/ app/
+COPY licenses/ licenses/
+USER ionoscope
+EXPOSE 8004
+CMD ["python", "-m", "uvicorn", "app.tabpfn_main:app", "--host", "0.0.0.0", "--port", "8004", "--workers", "1", "--limit-concurrency", "8"]

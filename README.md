@@ -266,3 +266,19 @@ artifact and persistence on the same published generation. User requests keep
 using the original artifact. See [runtime contract, scoring and rollback](docs/live-shadow-2026-10-25.md).
 `GET /api/v1/shadow/status` reports paired errors, coverage and latency;
 zero scored pairs or unavailable inputs do not establish a quality result.
+
+## TabPFN comparison
+
+**Built with PriorLabs-TabPFN.**
+
+The optional [TabPFN experiment](docs/tabpfn-comparison.md) compares a local
+TabPFN checkpoint with the frozen served artifact on identical foF2 +15min
+test pairs. It records accuracy and prediction latency without switching the API.
+
+`Dockerfile.tabpfn` packages the actual pinned v2 checkpoint and frozen training
+context as an independent optional service on port 8004. It implements the same
+prediction request/response contract and never replaces `/api/v1/predict` in the
+primary image. CI verifies offline inference before publishing a separate
+`ghcr.io/ionoscope/ionoscope-ml-service-tabpfn:sha-<commit>` image on main pushes.
+See [deployment, resource limits and rollback](https://github.com/ionoscope/ionoscope-infrastructure/blob/main/docs/tabpfn.md).
+The model's [Prior Labs license](licenses/TabPFN-v2-LICENSE.txt) is included in the image.
