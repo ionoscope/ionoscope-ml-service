@@ -96,3 +96,27 @@ def test_primary_api_does_not_import_optional_runtime():
         "import sys; from app.main import app; assert 'tabpfn' not in sys.modules; assert 'torch' not in sys.modules; assert 'app.services.tabpfn_service' not in sys.modules"],
         capture_output=True,text=True)
     assert result.returncode == 0, result.stderr
+
+
+def test_download_retries_network_error_and_never_promotes_corrupt_weights(tmp_path,monkeypatch):
+    import io
+    from scripts import download_tabpfn_checkpoint as download
+    manifest = {'checkpoint_url':'https://huggingface.co/Prior-Labs/TabPFN-v2-reg/resolve/02a44705ff7790b50cded404bc59adb94da456a1/tabpfn-v2-regressor.ckpt',
+                'checkpoint_sha256':hashlib.sha256(b'valid').hexdigest()}
+    (tmp_path/'manifest.json').write_text(json.dumps(manifest))
+    attempts = []
+    def fetch(*args,**kwargs):
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise TimeoutError('temporary network issue')
+        return io.BytesIO(b'valid')
+    monkeypatch.setattr(download,'urlopen',fetch)
+    monkeypatch.setattr(download.time,'sleep',lambda _:None)
+    download.main(tmp_path)
+    assert len(attempts) == 2
+    assert (tmp_path/'model.ckpt').read_bytes() == b'valid'
+    monkeypatch.setattr(download,'urlopen',lambda *a,**k:io.BytesIO(b'corrupt'))
+    with pytest.raises(ValueError,match='checksum mismatch'):
+        download.main(tmp_path)
+    assert (tmp_path/'model.ckpt').read_bytes() == b'valid'
+    assert not (tmp_path/'model.ckpt.part').exists()
