@@ -2,12 +2,14 @@
 import argparse
 import json
 import time
+import subprocess
 from urllib.request import Request, urlopen
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--url', default='http://127.0.0.1:8004')
+    p.add_argument('--container',help='Fail immediately if this Docker container exits during startup')
     a = p.parse_args()
     for attempt in range(150):
         try:
@@ -15,6 +17,10 @@ def main():
                 assert json.load(response)['status'] == 'ok'
             break
         except OSError:
+            if a.container:
+                state = subprocess.run(['docker','inspect','--format','{{.State.Running}}',a.container],capture_output=True,text=True,check=True)
+                if state.stdout.strip() != 'true':
+                    raise RuntimeError('TabPFN container exited during startup')
             if attempt == 149:
                 raise
             time.sleep(2)

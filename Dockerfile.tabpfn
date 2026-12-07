@@ -10,6 +10,7 @@ COPY configs/tabpfn/ tabpfn_models/
 RUN python scripts/download_tabpfn_checkpoint.py tabpfn_models
 COPY --chown=ionoscope:ionoscope app/ app/
 COPY licenses/ licenses/
+ENV HOME=/tmp XDG_CACHE_HOME=/tmp/.cache MPLCONFIGDIR=/tmp/matplotlib
 USER ionoscope
 EXPOSE 8004
 CMD ["python", "-m", "uvicorn", "app.tabpfn_main:app", "--host", "0.0.0.0", "--port", "8004", "--workers", "1", "--limit-concurrency", "8"]
