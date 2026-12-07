@@ -1,0 +1,6 @@
+# Optional research environment (Python 3.11); not installed in the API image.
+tabpfn==10.3.0
+numpy==2.1.3
+pandas==2.3.0
+scikit-learn==1.8.0
+joblib==1.5.3

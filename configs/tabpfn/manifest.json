@@ -1,0 +1,37 @@
+{
+  "model_version": "tabpfn-v2-fof2-pilot-1",
+  "experimental": true,
+  "attribution": "Built with PriorLabs-TabPFN",
+  "checkpoint_url": "https://huggingface.co/Prior-Labs/TabPFN-v2-reg/resolve/02a44705ff7790b50cded404bc59adb94da456a1/tabpfn-v2-regressor.ckpt",
+  "checkpoint_sha256": "2ab5a07d5c41dfe6db9aa7ae106fc6de898326c2765be66505a07e2868c10736",
+  "context_sha256": "4092833bbb0ebdcc8a5a7b6eaa5a3dafad228a81d11cd92cfdbe1afc072c98ee",
+  "train_rows": 200,
+  "cutoff": "2025-10-01T00:00:00Z",
+  "train_target_end_max": "2025-09-30 23:45:00+00:00",
+  "input_sha256": {
+    "AL945_features.csv": "30118ec95cf0508b9b8947ab047649b52e5a880292b9e1db24747d25f0e135b5",
+    "AT138_features.csv": "31e02392511d432f3033b165c0f4f0cdca39bcf54d7dd1a16e8cdb212507d012",
+    "CAJ2M_features.csv": "d35391b4aa9725160e225dfb2d8d0ae1ef6a56a6e6178f9516cd599923230de1",
+    "DB049_features.csv": "6fb640b7a43591cd6cf44977d91376d911f94a2be59424c5417ed65b2cf6c005",
+    "EB040_features.csv": "d9faa38bb88683b48a3bc1c242a8e76b849df583931d38a701515d0fa47ef423",
+    "GA762_features.csv": "e70a15315810c32952993a2245716f8fe15d35e6c5d6f6926146211cc895617d",
+    "GM037_features.csv": "304c46d58b99576e1d8c9605c656ef06e992059b9cf9811ba30af430491ed38b",
+    "GR13L_features.csv": "54a9eb651bfecc539ed54ebf87d31a55034b00a9bc44835fc353e2a115007634",
+    "IF843_features.csv": "bcc8421df9856b319107dfa5fc19fbe149aba8a1e623daf2a3097209e716fd0b",
+    "JI91J_features.csv": "d28b09303b19eb9425b1511dda540996c7b84d832304dbdf546a2cb0cdd5eed9",
+    "JR055_features.csv": "04d676237f14a1734822311e8bee251077d6b7204dc3ee276afa6ea3d90bfdc9",
+    "NI135_features.csv": "b3dad0081775a3f6b6134016770cffa689ee7326c0a7f8c438a00a1cf6767bef",
+    "PQ052_features.csv": "3a46f384a1269b0d848cd0816ae535822c7e95f9d85ec9a32d7fe77607b3b05c",
+    "SO148_features.csv": "5832da6cf625833d8c039533ea7c254ac3bdb2525d3803fcd97aa076172cc2e3",
+    "TR169_features.csv": "8c207f2c8b1687c9f0f3bfb775cfb45c01c413a591518c95d59bf13dc824258c",
+    "WA619_features.csv": "794cfd3f2682d5f0ce862e416bfdca25ecdcb60b949d88743271328a540dedda"
+  },
+  "schema_sha256": "c32e2157a7d066ff352c61db44ec48d33888b76fd270eb1520ef4cb708625b82",
+  "n_estimators": 4,
+  "random_state": 42,
+  "fit_mode": "fit_with_cache",
+  "limits": [
+    "Pilot context, 200 historical rows; not validated for live production use.",
+    "Primary model remains unchanged."
+  ]
+}
